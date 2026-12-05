@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E9ECFF">
+<title>برای یاسی ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2B1B5A;--pink:#FF6FB5;--gold:#FFB92E;--sky:#6EC1FF;--mint:#5FE0C4;--bg1:#E9ECFF;--bg2:#FFE3F1}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:'Vazirmatn',Tahoma,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--bg1),var(--bg2));background-attachment:fixed;overflow-x:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:pan-y}
+main{position:relative;z-index:1;pointer-events:none}
+.chap{min-height:100svh;display:grid;place-items:end center;padding:24px 20px calc(48px + env(safe-area-inset-bottom,0px))}
+.chap:first-child{place-items:center}
+.card{pointer-events:auto;max-width:420px;width:100%;text-align:center;padding:28px 24px;border-radius:32px;background:rgba(255,255,255,.58);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 40px rgba(120,80,200,.18);opacity:0;transform:translateY(28px);transition:opacity .9s,transform .9s}
+.chap.on .card{opacity:1;transform:none}
+h1{font-size:clamp(2.2rem,10vw,3.4rem);font-weight:900;line-height:1.25}
+h2{font-size:clamp(1.4rem,6vw,1.9rem);font-weight:800;line-height:1.5}
+p{margin-top:12px;font-size:1.05rem;line-height:2}
+.hint{margin-top:18px;font-size:.9rem;opacity:.7}
+button{pointer-events:auto;margin-top:20px;font:inherit;font-weight:800;font-size:1.1rem;color:#fff;border:0;border-radius:999px;padding:14px 32px;background:linear-gradient(135deg,var(--pink),var(--gold));box-shadow:0 8px 24px rgba(255,111,181,.45);cursor:pointer}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#bye{display:none;margin-top:16px;font-weight:800}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+  <section class="chap on">
+    <div class="card">
+      <h1>یاسی،<br>یه چیزی برات ساختم</h1>
+      <p class="hint">آروم اسکرول کن ↓</p>
+    </div>
+  </section>
+
+  <section class="chap">
+    <div class="card">
+      <h2>یه جایی تو یه کهکشان دور، یه ستاره بود که همه‌ی ستاره‌ها ازش چشمک زدن یاد گرفتن.</h2>
+    </div>
+  </section>
+
+  <section class="chap">
+    <div class="card">
+      <h2>چشمات یه کهکشانن</h2>
+      <p>هر کی یه لحظه نگاه کنه، گم می‌شه توش. حتی این سایت. حتی منِ سازنده‌ش.</p>
+    </div>
+  </section>
+
+  <section class="chap">
+    <div class="card">
+      <h2>وقتی می‌خندی، بادکنک‌ها از خوشحالی می‌رن بالا 🎈</h2>
+      <p>دارن سعی می‌کنن به خنده‌ت برسن، ولی هنوز نرسیدن.</p>
+    </div>
+  </section>
+
+  <section class="chap" id="end">
+    <div class="card">
+      <h1>تولدت مبارک<br>یاسی 🎉</h1>
+      <p>امسال هر چی دوست داری بشه. یه آرزو کن، منتظرم.</p>
+      <button id="wish">آرزو کردم ✨</button>
+      <p id="bye">ستاره‌ها شنیدن. حالا دیگه باید برآورده بشه 😄</p>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55,1,0.1,200);
+scene.add(new THREE.AmbientLight(0xffffff,0.85));
+const sun = new THREE.DirectionalLight(0xffffff,0.8); sun.position.set(3,6,8); scene.add(sun);
+
+// soft round sprite for glitter points
+const sc = document.createElement('canvas'); sc.width = sc.height = 64;
+const g = sc.getContext('2d'), gr = g.createRadialGradient(32,32,0,32,32,32);
+gr.addColorStop(0,'#fff'); gr.addColorStop(.35,'rgba(255,255,255,.9)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+g.fillStyle = gr; g.fillRect(0,0,64,64);
+const sprite = new THREE.CanvasTexture(sc);
+
+const C = h => new THREE.Color(h);
+const palette = [C('#FF6FB5'),C('#FFB92E'),C('#6EC1FF'),C('#5FE0C4'),C('#B28DFF')];
+
+function makePoints(pos,col,size,opacity){
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  return new THREE.Points(geo,new THREE.PointsMaterial({size,map:sprite,vertexColors:true,transparent:true,opacity:opacity||1,depthWrite:false,sizeAttenuation:true}));
+}
+
+// the galaxy "eye"
+const eye = new THREE.Group(); scene.add(eye);
+(function(){
+  const p=[],c=[], a=C('#FF6FB5'), b=C('#FFB92E'), d=C('#6EC1FF'), t=new THREE.Color();
+  for(let i=0;i<7000;i++){
+    const r = 0.6 + Math.pow(Math.random(),0.75)*2.6, arm = i%3;
+    const ang = arm/3*Math.PI*2 + r*1.5 + (Math.random()-.5)*0.4;
+    p.push(Math.cos(ang)*r, Math.sin(ang)*r, (Math.random()-.5)*0.3);
+    const k=(r-0.6)/2.6;
+    k<.5 ? t.copy(a).lerp(b,k*2) : t.copy(b).lerp(d,(k-.5)*2);
+    c.push(t.r,t.g,t.b);
+  }
+  eye.add(makePoints(p,c,0.075,0.95));
+})();
+const pupil = (function(){
+  const p=[],c=[], ink=C('#2B1B5A');
+  for(let i=0;i<1400;i++){const r=Math.sqrt(Math.random())*0.55,a=Math.random()*6.283;p.push(Math.cos(a)*r,Math.sin(a)*r,0.2);c.push(ink.r,ink.g,ink.b)}
+  return makePoints(p,c,0.16,1);
+})();
+scene.add(pupil);
+const shine = (function(){
+  const p=[],c=[];
+  for(let i=0;i<60;i++){const r=Math.random()*0.09,a=Math.random()*6.283;p.push(0.2+Math.cos(a)*r,0.2+Math.sin(a)*r,0.4);c.push(1,1,1)}
+  return makePoints(p,c,0.1,1);
+})();
+scene.add(shine);
+
+// background stars
+(function(){
+  const p=[],c=[];
+  for(let i=0;i<650;i++){
+    p.push((Math.random()-.5)*60,(Math.random()-.5)*40,-18+Math.random()*30);
+    const k=palette[i%palette.length]; c.push(k.r,k.g,k.b);
+  }
+  scene.add(makePoints(p,c,0.22,0.9));
+})();
+
+// balloons
+const balloons=[];
+const bColors=['#FF6FB5','#FFB92E','#6EC1FF','#5FE0C4','#B28DFF','#FF8A5C'];
+for(let i=0;i<16;i++){
+  const grp=new THREE.Group(), col=bColors[i%bColors.length];
+  const body=new THREE.Mesh(new THREE.SphereGeometry(0.55,24,18),new THREE.MeshPhongMaterial({color:col,shininess:90,specular:0xffffff}));
+  body.scale.y=1.25; grp.add(body);
+  const knot=new THREE.Mesh(new THREE.ConeGeometry(0.1,0.16,10),new THREE.MeshPhongMaterial({color:col}));
+  knot.position.y=-0.72; knot.rotation.x=Math.PI; grp.add(knot);
+  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-0.8,0),new THREE.Vector3(0.08,-1.6,0),new THREE.Vector3(-0.06,-2.4,0)]),new THREE.LineBasicMaterial({color:0x2B1B5A,transparent:true,opacity:.35}));
+  grp.add(line);
+  const s=0.7+Math.random()*0.6; grp.scale.setScalar(s);
+  const side=i%2?1:-1;
+  const b={grp,x:side*(3.2+Math.random()*5),z:-3+Math.random()*6,base:Math.random()*24,speed:0.35+Math.random()*0.45,ph:Math.random()*6};
+  balloons.push(b); scene.add(grp);
+}
+
+// confetti / glitter burst
+const N=420, cp=new Float32Array(N*3), cc=new Float32Array(N*3), cv=new Float32Array(N*3);
+const conf=makePoints(cp,cc,0.14,1);
+for(let i=0;i<N;i++) cp[i*3+1]=-999;
+scene.add(conf); conf.frustumCulled=false;
+let confLife=0;
+function burst(x,y){
+  const o=new THREE.Vector3(x,y,0.5).unproject(camera).sub(camera.position).normalize();
+  const at=camera.position.clone().add(o.multiplyScalar(camera.position.z>9?12:6));
+  for(let i=0;i<N;i++){
+    cp[i*3]=at.x;cp[i*3+1]=at.y;cp[i*3+2]=at.z;
+    const a=Math.random()*6.283,u=Math.random()*2-1,s=1.5+Math.random()*3.5,r=Math.sqrt(1-u*u);
+    cv[i*3]=Math.cos(a)*r*s;cv[i*3+1]=Math.abs(u)*s+1.2;cv[i*3+2]=Math.sin(a)*r*s*.5;
+    const k=palette[i%palette.length];cc[i*3]=k.r;cc[i*3+1]=k.g;cc[i*3+2]=k.b;
+  }
+  conf.geometry.attributes.position.needsUpdate=true;conf.geometry.attributes.color.needsUpdate=true;
+  confLife=3.2;
+}
+canvas.addEventListener('pointerdown',e=>burst(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1));
+addEventListener('pointerdown',e=>{ if(e.target.closest('.card')) return; });
+const wish=document.getElementById('wish');
+wish.addEventListener('click',()=>{
+  burst(0,0.2); setTimeout(()=>burst(-.6,.4),250); setTimeout(()=>burst(.6,.4),500);
+  wish.style.display='none'; document.getElementById('bye').style.display='block';
+});
+
+// story sections fade in/out
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.45});
+document.querySelectorAll('.chap').forEach(s=>io.observe(s));
+
+function resize(){
+  const w=innerWidth,h=innerHeight;
+  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize); resize();
+
+const ease=x=>x*x*(3-2*x);
+const clock=new THREE.Clock();
+function frame(){
+  const t=clock.getElapsedTime(), dt=Math.min(clock.getDelta(),.05);
+  const max=document.documentElement.scrollHeight-innerHeight;
+  const p=max>0?Math.min(Math.max(scrollY/max,0),1):0;
+  const portrait=innerWidth<innerHeight;
+  const far=portrait?17:13, near=portrait?8:6;
+  const zoom=ease(Math.min(p*1.5,1));
+  camera.position.set(Math.sin(p*5)*1.8,-p*1.2+0.6,far+(near-far)*zoom+(p>.8?(p-.8)*18:0));
+  camera.lookAt(0,0,0);
+  const spin=reduce?0:t*0.18;
+  eye.rotation.z=spin+p*3;
+  eye.position.y=portrait?1.5:0; pupil.position.y=shine.position.y=eye.position.y;
+  const es=1+Math.sin(t*1.5)*0.015; eye.scale.setScalar(es);
+  balloons.forEach(b=>{
+    b.grp.position.set(b.x+Math.sin(t*.6+b.ph)*.35,((b.base+t*b.speed)%24)-12,b.z);
+    b.grp.rotation.z=Math.sin(t*.8+b.ph)*.12;
+  });
+  if(confLife>0){
+    confLife-=1/60;
+    for(let i=0;i<N;i++){
+      cv[i*3+1]-=4.5/60; cp[i*3]+=cv[i*3]/60; cp[i*3+1]+=cv[i*3+1]/60; cp[i*3+2]+=cv[i*3+2]/60;
+    }
+    conf.geometry.attributes.position.needsUpdate=true;
+    conf.material.opacity=Math.min(confLife,1);
+  }
+  renderer.render(scene,camera);
+  requestAnimationFrame(frame);
+}
+frame();
+})();
+</script>
+</body>
+</html>
